@@ -23,6 +23,7 @@ classifiers = [
 dependencies = ["pandas>=2.0", "requests>=2.31"]
 
 [project.urls]
+Documentation = "https://docs.fullmere.com/python"
 Homepage = "https://fullmere.com"
 
 [tool.setuptools.packages.find]
