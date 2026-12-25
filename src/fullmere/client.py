@@ -146,6 +146,9 @@ class Fullmere:
                 df = df.set_index("date").sort_index(kind="stable")
         if page.get("source"):
             df.attrs["source"] = page["source"]
+        currency = page.get("currency") or page.get("currencies")      # of a price; {ticker: currency} of several
+        if currency:
+            df.attrs["currency"] = currency
         embargo = page.get("embargo") or {}
         if embargo.get("applies"):
             df.attrs["available_until"] = embargo.get("availableUntilDate")

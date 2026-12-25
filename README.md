@@ -72,6 +72,8 @@ flm.data(
 ## Good to know
 
 - **Columns are the API's own names** (`closingPrice`, `paymentDate`), so its documentation describes the frames too.
+- **Every price says its currency:** `df.attrs["currency"]` of `prices` (`"BRL"`, or one per ticker), a `currency` column of
+  `latest`. Statements carry the one the company reports in.
 - **Dates are the index**, oldest first. A ranking (`sort=`) keeps its own order instead, with the date as a column.
 - **`data` reads 1,000 rows** unless told otherwise; `limit=None` reads them all.
 - **Some datasets are delayed on the free plan.** You get an `EmbargoWarning`, and the last day served is in

@@ -57,8 +57,9 @@ def rows(*r, **more):
 
 
 def test_one_ticker_is_a_row_a_day_oldest_first():
-    c, s = fm(rows({"date": "2026-12-18", "closingPrice": 40.69}, {"date": "2026-12-17", "closingPrice": 40.09}))
+    c, s = fm(rows({"date": "2026-12-18", "closingPrice": 40.69}, {"date": "2026-12-17", "closingPrice": 40.09}, currency="BRL"))
     df = c.prices("PETR4", start=date(2026, 12, 17), end="2026-12-18", adjust="none")
+    assert df.attrs["currency"] == "BRL"
     assert list(df["closingPrice"]) == [40.09, 40.69] and df.index.name == "date"
     url, params, headers = s.calls[0]
     assert url == "https://api.fullmere.com/v1/prices/PETR4/close"
@@ -67,9 +68,11 @@ def test_one_ticker_is_a_row_a_day_oldest_first():
 
 
 def test_several_tickers_are_a_column_each_and_the_missing_ones_are_named():
-    c, s = fm(rows({"date": "2026-12-18", "closingPrice": {"PETR4": 40.69, "VALE3": 55.02}}, missing=["NOPE3"]))
+    c, s = fm(rows({"date": "2026-12-18", "closingPrice": {"PETR4": 40.69, "VALE3": 55.02}}, missing=["NOPE3"],
+                   currencies={"PETR4": "BRL", "VALE3": "BRL"}))
     with pytest.warns(UserWarning, match="NOPE3"):
         df = c.prices(["PETR4", "VALE3", "NOPE3"])
+    assert df.attrs["currency"] == {"PETR4": "BRL", "VALE3": "BRL"}
     assert list(df.columns) == ["PETR4", "VALE3"] and s.calls[0][1]["tickerSymbols"] == "PETR4,VALE3,NOPE3"
 
 
