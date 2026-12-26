@@ -173,3 +173,12 @@ def test_every_parameter_sent_is_one_the_api_takes():
         path = re.sub(r"^/prices/(?!batch)[^/]+", "/prices/{tickerSymbol}", url.split("/v1")[1])
         path = re.sub(r"^/indexes/[^/]+", "/indexes/{index}", path)
         assert set(params) <= known(path), (path, set(params) - known(path))
+
+
+@pytest.mark.skipif(not SPEC.is_file(), reason="FULLMERE_OPENAPI: the path of the API's OpenAPI document")
+def test_every_dataset_a_shortcut_asks_for_is_one_the_api_names():
+    text = SPEC.read_text(encoding="utf-8")
+    c, s = fm(*[rows(missing=[]) for _ in range(3)])
+    c.fundamentals("PETR4"); c.fundamentals("PETR4", "annual"); c.dividends("PETR4")
+    asked = {params["tags"] for _, params, _ in s.calls}
+    assert len(asked) == 3 and all(re.search(rf"\b{tag}\b", text) for tag in asked), asked

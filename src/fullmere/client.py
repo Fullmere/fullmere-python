@@ -219,9 +219,10 @@ class Fullmere:
 
     def fundamentals(self, ticker: str, period: str = "ltm", *, limit: int | None = None) -> pd.DataFrame:
         """Statement figures and ratios of a company. period: "ltm" (last twelve months) or "annual"."""
-        if period not in ("ltm", "annual"):
+        datasets = {"ltm": "indicators_last_twelve_months", "annual": "indicators_annual"}
+        if period not in datasets:
             raise RequestError('period: "ltm" or "annual"')
-        return self.data(f"indicators_{period}", ticker, kind="context", limit=limit)
+        return self.data(datasets[period], ticker, kind="context", limit=limit)
 
     def search(self, text: str, *, limit: int = 20) -> pd.DataFrame:
         """Tickers by code, name, former name or former code."""
