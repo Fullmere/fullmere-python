@@ -1,7 +1,7 @@
 # fullmere
 
 Brazil's market, economic and public data as pandas DataFrames: the Python client of the [Fullmere](https://fullmere.com) API.
-The full documentation is at [docs.fullmere.com](https://docs.fullmere.com/python).
+The full documentation is at [fullmere.com/docs](https://fullmere.com/docs/python).
 
 ```python
 import fullmere as flm
