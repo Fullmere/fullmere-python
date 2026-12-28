@@ -69,6 +69,14 @@ flm.data(
 | `{"finalMarketValue": ">=1000000"}` | at least; `<=` for at most |
 | `{"fundName": "~previdência"}` | contains the text (large file datasets only) |
 
+## Examples
+
+Three questions answered from start to finish, with what each script prints: [examples](examples).
+
+- [How far was the January forecast of inflation from what happened?](examples/market_forecasts.py)
+- [What did a real estate fund (FII) pay each year?](examples/fii_income.py)
+- [What do a company's statements since 2010 say, and what was public on a given day?](examples/company_statements.py)
+
 ## Good to know
 
 - **Columns are the API's own names** (`closingPrice`, `paymentDate`), so its documentation describes the frames too.
