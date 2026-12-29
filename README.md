@@ -30,8 +30,8 @@ pip install fullmere
 The API is not open yet. Leave your contact at [fullmere.com](https://fullmere.com) and we let you know when your key is ready. Keep it in the environment, never in the code:
 
 ```bash
-export FULLMERE_API_KEY=dk_...        # macOS, Linux
-setx FULLMERE_API_KEY dk_...          # Windows (open a new terminal afterwards)
+export FULLMERE_API_KEY=YOUR_FULLMERE_KEY   # macOS, Linux
+setx FULLMERE_API_KEY YOUR_FULLMERE_KEY     # Windows (open a new terminal afterwards)
 ```
 
 ## What it does
@@ -108,7 +108,7 @@ except flm.NotFoundError as err:
 To use more than one key, make a client of your own. It has the same methods:
 
 ```python
-client = flm.Fullmere("dk_...", timeout=30)
+client = flm.Fullmere("YOUR_FULLMERE_KEY", timeout=30)
 client.prices("PETR4")
 ```
 

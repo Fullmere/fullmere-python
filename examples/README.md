@@ -6,7 +6,7 @@ running anything.
 To run them, [install the library](../README.md#install) and ask for an API key at [fullmere.com](https://fullmere.com). Then:
 
 ```bash
-export FULLMERE_API_KEY=dk_...        # Windows: setx FULLMERE_API_KEY dk_... and open a new terminal
+export FULLMERE_API_KEY=YOUR_FULLMERE_KEY   # Windows: setx FULLMERE_API_KEY YOUR_FULLMERE_KEY and open a new terminal
 python examples/market_forecasts.py
 ```
 

@@ -11,7 +11,7 @@ import fullmere
 from fullmere import (AuthError, EmbargoWarning, Fullmere, FullmereError, NotFoundError, PlanError, RateLimitError, RequestError)
 from fullmere import client as module
 
-KEY = "dk_test0000_secret"
+KEY = "flm_test0000_secret"
 
 
 class Response:
