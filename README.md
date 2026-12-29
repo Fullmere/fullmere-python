@@ -56,11 +56,14 @@ flm.data("insider_trade", "PETR4", start="2026-06-01")        # any dataset, by 
 ```python
 flm.data(
     "fund_portfolio",
-    where={"year": 2026, "assetCode": "VALE3"},
+    where={"year": 2026, "assetCode": "VALE3",
+           "investmentType": ["Ações", "Ações e outros TVM cedidos em empréstimo"]},
     start="2026-05-01", end="2026-05-31",
-    sort="finalMarketValue", limit=5,
+    group="fundName", sum="finalMarketValue", sort="finalMarketValue", limit=5,
 )
 ```
+
+`investmentType` keeps what a fund owns: its shares, and the ones it has lent out. Shares it borrowed and owes are rows too.
 
 | `where` value | Means |
 |---|---|
