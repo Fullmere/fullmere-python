@@ -51,7 +51,10 @@ def _where(where: Mapping[str, Any] | None) -> str | None:
     for key, value in where.items():
         text = "|".join(str(v) for v in value) if isinstance(value, (list, tuple, set)) else str(value)
         if "," in text:
-            raise RequestError(f"where[{key!r}]: a value cannot hold a comma")
+            # The API reads a comma followed by a space and no colon as part of the value ("Oil, Gas and Biofuels").
+            for piece in text.split(",")[1:]:
+                if not piece.startswith(" ") or ":" in piece or not piece.strip():
+                    raise RequestError(f"where[{key!r}]: a comma in a value must be followed by a space (\"Oil, Gas\"), not start a new filter")
         parts.append(f"{key}:{text}")
     return ",".join(parts)
 

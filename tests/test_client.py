@@ -182,3 +182,18 @@ def test_every_dataset_a_shortcut_asks_for_is_one_the_api_names():
     c.fundamentals("PETR4"); c.fundamentals("PETR4", "annual"); c.dividends("PETR4")
     asked = {params["tags"] for _, params, _ in s.calls}
     assert len(asked) == 3 and all(re.search(rf"\b{tag}\b", text) for tag in asked), asked
+
+
+def test_where_keeps_a_comma_followed_by_a_space():
+    from fullmere.client import _where
+
+    assert _where({"sector": "Oil, Gas and Biofuels"}) == "sector:Oil, Gas and Biofuels"
+    assert _where({"sector": ["Oil, Gas and Biofuels", "Utilities"]}) == "sector:Oil, Gas and Biofuels|Utilities"
+
+
+def test_where_refuses_a_comma_that_would_start_a_filter():
+    import pytest
+    from fullmere.client import RequestError, _where
+
+    with pytest.raises(RequestError):
+        _where({"sector": "a,b:c"})
