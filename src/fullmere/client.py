@@ -177,7 +177,7 @@ class Fullmere:
     def latest(self, ticker: str | Sequence[str], *, market: str | None = None) -> pd.DataFrame:
         """The last close of one or more tickers, a row each."""
         page = self.get("prices/batch/latest", tickerSymbols=_list(ticker), market=market)
-        df = self._frame([{k: v for k, v in r.items() if k not in ("reference", "_links")} for r in page["data"]], page, by_date=False)
+        df = self._frame([{k: v for k, v in r.items() if k not in ("adjustmentReference", "_links")} for r in page["data"]], page, by_date=False)
         return df.set_index("tickerSymbol") if len(df) else df
 
     def index(self, code: str, start: Day = None, end: Day = None, *, limit: int | None = None) -> pd.DataFrame:
@@ -214,7 +214,7 @@ class Fullmere:
         return self._frame(rows, pages[0] if pages else {}, by_date=not (sort or order))
 
     def dividends(self, ticker: str, start: Day = None, end: Day = None) -> pd.DataFrame:
-        """Dividends and interest on equity by ex-date: `value` is the cash per share."""
+        """Dividends and interest on equity by ex-date: `cashPerShare` is the cash per share."""
         return self.data("dividend", ticker, start, end, kind="event", limit=None)
 
     def fundamentals(self, ticker: str, period: str = "ltm", *, limit: int | None = None) -> pd.DataFrame:
