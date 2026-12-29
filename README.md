@@ -27,7 +27,7 @@ Python 3.10 or later.
 pip install fullmere
 ```
 
-You need an API key: ask for one at [fullmere.com](https://fullmere.com). Keep it in the environment, never in the code:
+The API is not open yet. Leave your contact at [fullmere.com](https://fullmere.com) and we let you know when your key is ready. Keep it in the environment, never in the code:
 
 ```bash
 export FULLMERE_API_KEY=dk_...        # macOS, Linux
