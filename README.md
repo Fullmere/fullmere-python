@@ -71,9 +71,9 @@ date
 2027-02-22  payment     jcp                         0.593664      BRL
 2027-03-04  results  annual  2026-12-31  confirmed
 2027-03-22  payment   mixed                         0.593664      BRL
-2027-05-13  results      1T  2027-03-31  confirmed
-2027-08-05  results      2T  2027-06-30  confirmed
-2027-11-09  results      3T  2027-09-30  confirmed
+2027-05-13  results      Q1  2027-03-31  confirmed
+2027-08-05  results      Q2  2027-06-30  confirmed
+2027-11-09  results      Q3  2027-09-30  confirmed
 ```
 
 | `event` | The day |
