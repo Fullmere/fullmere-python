@@ -42,6 +42,7 @@ flm.prices("PETR4", adjust="none", ohlcv=True)                # as traded, with 
 flm.latest(["PETR4", "VALE3"])                                # the last close
 flm.index("IBOV", start="2020-01-01")                         # a market index
 
+flm.calendar()                                                # what happens in the next 30 days
 flm.dividends("ITUB4")
 flm.fundamentals("WEGE3")                                     # statement figures and ratios, last twelve months
 flm.search("weg")                                             # find a ticker by name
@@ -50,6 +51,39 @@ flm.datasets()                                                # everything your 
 flm.describe("insider_trade")                                 # what one dataset holds
 flm.data("insider_trade", "PETR4", start="2026-06-01")        # any dataset, by company and date
 ```
+
+### The calendar
+
+`calendar` answers "what is coming?": a row for each thing that happens on a day, read from the API on every call, so a date that moves is
+right the next time you ask.
+
+```python
+flm.calendar(ticker="PETR4")                                                    # one company, a year ahead
+flm.calendar("2027-01-01", "2027-01-31", kind="statistics", country=["BR", "US"])   # inflation, GDP, jobs, interest rates
+flm.calendar(kind="dividends").query("event == 'payment'")                      # who pays in the next 30 days
+```
+
+What the first one answered on 30 December 2026 (six of its columns):
+
+```
+              event   title      period     status    amount currency
+date
+2027-02-22  payment     jcp                         0.593664      BRL
+2027-03-04  results  annual  2026-12-31  confirmed
+2027-03-22  payment   mixed                         0.593664      BRL
+2027-05-13  results      1T  2027-03-31  confirmed
+2027-08-05  results      2T  2027-06-30  confirmed
+2027-11-09  results      3T  2027-09-30  confirmed
+```
+
+| `event` | The day |
+|---|---|
+| `release` | an official statistic comes out: `title`, `time` with its `timeZone`, the `period` it is about; Brazil, the US, the euro area (`EU`) and the UK (`GB`) |
+| `results` | a company reports. `status` says who set the day: `confirmed` (the company), `estimated` (us) or `released` (it is out) |
+| `record` | the last day to hold the share to get the payout |
+| `ex` | the first day a buyer no longer gets it |
+| `payment` | the money arrives: `amount` per share on that day, one row per day when it is paid in parts |
+| `holiday` | a public or bank holiday |
 
 `data` reads every dataset, with filters on its attributes. The five funds holding the most of one stock:
 

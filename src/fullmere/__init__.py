@@ -11,8 +11,8 @@ from __future__ import annotations
 from .client import Fullmere
 from .errors import (AuthError, EmbargoWarning, FullmereError, NotFoundError, PlanError, RateLimitError, RequestError)
 
-__version__ = "0.1.1"
-_METHODS = ("prices", "latest", "index", "data", "dividends", "fundamentals", "search", "datasets", "describe", "get")
+__version__ = "0.2.0"
+_METHODS = ("prices", "latest", "index", "data", "dividends", "calendar", "fundamentals", "search", "datasets", "describe", "get")
 __all__ = ["Fullmere", "FullmereError", "AuthError", "PlanError", "NotFoundError", "RateLimitError", "RequestError",
            "EmbargoWarning", *_METHODS]
 _shared: Fullmere | None = None

@@ -8,13 +8,14 @@ from __future__ import annotations
 import os
 import time
 import warnings
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any, Iterable, Iterator, Mapping, Sequence
 from urllib.parse import quote
 
 import pandas as pd
 import requests
 
+from . import _calendar as cal
 from .errors import AuthError, EmbargoWarning, FullmereError, NotFoundError, PlanError, RateLimitError, RequestError
 
 DEFAULT_BASE_URL = "https://api.fullmere.com"
@@ -219,6 +220,69 @@ class Fullmere:
     def dividends(self, ticker: str, start: Day = None, end: Day = None) -> pd.DataFrame:
         """Dividends and interest on equity by ex-date: `cashPerShare` is the cash per share."""
         return self.data("dividend", ticker, start, end, kind="event", limit=None)
+
+    def calendar(self, start: Day = None, end: Day = None, *, country: str | Sequence[str] = "BR",
+                 kind: str | Sequence[str] | None = None, ticker: str | None = None) -> pd.DataFrame:
+        """The days ahead, oldest first, a row for each thing that happens on one. Read from the API on every call, so a date
+        that moves is right the next time you ask.
+
+        start, end  today and 30 days later when left out (a year later with a ticker); past days work too
+        country     "BR", "US", "EU" (the euro area), "GB", or several. Companies' dates are of Brazil and the US
+        kind        "statistics" (inflation, GDP, jobs, interest rates), "results", "dividends", "holidays", or several; all of
+                    them when left out
+        ticker      only the results and dividends of this company or fund
+
+        `event` says what the day is: release, results, record (the last day to hold the share), ex (the first day without the
+        payout), payment, or holiday. `statistic` is a short code that does not change (ipca, gdp). `status` of results is confirmed (the company set the day), estimated (by us) or released.
+        """
+        kinds = [k.strip() for k in (_list(kind) or ("results,dividends" if ticker else ",".join(cal.KINDS))).split(",")]
+        if wrong := [k for k in kinds if k not in cal.KINDS]:
+            raise RequestError(f"kind: {wrong[0]!r} is not one of {', '.join(cal.KINDS)}")
+        countries = [c.strip().upper() for c in (_list(country) or "BR").split(",")]
+        today = date.today()
+        first = _day(start, "start") or today.isoformat()
+        last = _day(end, "end") or (date.fromisoformat(first) + timedelta(days=365 if ticker else 30)).isoformat()
+        if last < first:
+            raise RequestError(f"end: {last} is before start ({first})")
+        held: dict[str, str] = {}
+
+        def read(dataset: str, begin: str = first, stop: str = last, **query: Any) -> list[dict]:
+            pages = list(self._pages("data", None, {"kind": "event", "tags": dataset, "startDate": begin, "endDate": stop,
+                                                    "order": "asc", **query}))
+            embargo = (pages[0].get("embargo") if pages else None) or {}
+            if embargo.get("applies"):
+                held[dataset] = str(embargo.get("availableUntilDate"))
+            return [r for p in pages for r in p["data"]]
+
+        days: list[dict] = []
+        places = "|".join(countries)
+        if "holidays" in kinds:
+            days += cal.holiday_days(read("holiday", attribute=f"country:{places}"))
+        if "statistics" in kinds:
+            days += cal.release_days(read("statistics_release", attribute=f"country:{places}"))
+        for place in countries:
+            market = cal.COMPANY_MARKETS.get(place)
+            if market and "results" in kinds:
+                if place == "BR":
+                    results = read("earnings_calendar", market=market, entity=ticker)
+                else:                   # only estimates, and one whose day has passed says nothing
+                    ahead = max(first, today.isoformat())
+                    results = read("earnings_estimate", ahead, market=market, entity=ticker) if ahead <= last else []
+                days += cal.result_days(results, place, ticker)
+            if market and "dividends" in kinds:
+                back = (date.fromisoformat(first) - timedelta(days=cal.PAID_WITHIN)).isoformat()
+                on = (date.fromisoformat(last) + timedelta(days=10)).isoformat()      # a record date comes before its ex-date
+                days += cal.dividend_days(read("dividend", back, on, market=market, entity=ticker,
+                                               fields="recordDate,paymentDate,dividendType,components,currency,status"), place)
+        days = [d for d in days if d["date"] and first <= d["date"] <= last]
+        days.sort(key=lambda d: (d["date"], cal.EVENTS.index(d["event"]), d.get("time") or "", d.get("ticker") or ""))
+        df = pd.DataFrame(days, columns=cal.COLUMNS)
+        df["date"] = pd.to_datetime(df["date"])
+        if held:
+            df.attrs["available_until"] = held
+            warnings.warn(f"your plan does not have every date of this calendar: {', '.join(f'{k} up to {v}' for k, v in held.items())}",
+                          EmbargoWarning, stacklevel=2)
+        return df.set_index("date")
 
     def fundamentals(self, ticker: str, period: str = "ltm", *, limit: int | None = None) -> pd.DataFrame:
         """Statement figures and ratios of a company. period: "ltm" (last twelve months) or "annual"."""
