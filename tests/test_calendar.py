@@ -2,6 +2,7 @@
 import json
 from datetime import date, timedelta
 
+import pandas as pd
 import pytest
 
 from fullmere import EmbargoWarning, RequestError
@@ -40,7 +41,7 @@ def test_a_payment_ahead_is_found_long_after_its_ex_date():
 def test_a_payout_with_no_day_set_yet_has_no_payment_row_and_an_expected_ex_date_says_so():
     c, _ = fm(rows(payout(paymentDate=None, status="announced")))
     df = c.calendar("2026-12-01", "2026-12-31", kind="dividends")
-    assert list(df["event"]) == ["record", "ex"] and list(df["status"]) == [None, "estimated"]
+    assert list(df["event"]) == ["record", "ex"] and pd.isna(df["status"].iloc[0]) and df["status"].iloc[1] == "estimated"
 
 
 def test_results_say_who_set_the_day_and_a_row_that_does_not_is_an_estimate():
