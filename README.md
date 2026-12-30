@@ -55,7 +55,7 @@ flm.data("insider_trade", "PETR4", start="2026-06-01")        # any dataset, by 
 ### The calendar
 
 `calendar` answers "what is coming?": a row for each thing that happens on a day, read from the API on every call, so a date that moves is
-right the next time you ask.
+right the next time you ask. It is part of the paid plans.
 
 ```python
 flm.calendar(ticker="PETR4")                                                    # one company, a year ahead
@@ -121,8 +121,9 @@ Three questions answered from start to finish, with what each script prints: [ex
   `latest`. Statements carry the one the company reports in.
 - **Dates are the index**, oldest first. A ranking (`sort=`) keeps its own order instead, with the date as a column.
 - **`data` reads 1,000 rows** unless told otherwise; `limit=None` reads them all.
-- **Some datasets are delayed on the free plan.** You get an `EmbargoWarning`, and the last day served is in
-  `df.attrs["available_until"]`.
+- **What the free plan gives:** prices, dividends and company basics of the last 12 months, up to date, and every dataset of PETR4, ITUB4
+  and HGLG11 up to 30 days ago. An answer cut by the plan comes with an `EmbargoWarning`, and with its first and last day in
+  `df.attrs["available_from"]` and `df.attrs["available_until"]`. A dataset outside the plan raises `PlanError`.
 - **Limits:** a per-minute limit is waited out. The daily one raises `RateLimitError`, with `retry_after` in seconds.
 
 Every error is a `FullmereError`:

@@ -155,8 +155,9 @@ class Fullmere:
             df.attrs["currency"] = currency
         embargo = page.get("embargo") or {}
         if embargo.get("applies"):
-            df.attrs["available_until"] = embargo.get("availableUntilDate")
-            warnings.warn(f"your plan is served this dataset up to {embargo.get('availableUntilDate')}", EmbargoWarning, stacklevel=3)
+            first, last = embargo.get("availableFromDate"), embargo.get("availableUntilDate")
+            df.attrs.update({k: v for k, v in (("available_from", first), ("available_until", last)) if v})
+            warnings.warn(f"your plan is served this dataset {f'from {first} on' if first else f'up to {last}'}", EmbargoWarning, stacklevel=3)
         return df
 
     def prices(self, ticker: str | Sequence[str], start: Day = None, end: Day = None, *, adjust: str = "total",

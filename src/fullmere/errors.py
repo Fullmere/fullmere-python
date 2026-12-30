@@ -35,4 +35,4 @@ class RateLimitError(FullmereError):
 
 
 class EmbargoWarning(UserWarning):
-    """The plan held recent rows back: the answer ends before today."""
+    """The plan held rows back: the answer starts later than what was asked, or ends before today."""

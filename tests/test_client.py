@@ -99,9 +99,16 @@ def test_attributes_become_columns_and_a_ranking_keeps_its_order():
 
 def test_a_delayed_dataset_says_so():
     c, _ = fm(rows({"date": "2026-06-01", "value": 1}, embargo={"applies": True, "availableUntilDate": "2026-06-22"}))
-    with pytest.warns(EmbargoWarning, match="2026-06-22"):
+    with pytest.warns(EmbargoWarning, match="up to 2026-06-22"):
         df = c.data("economic", "IPCA", kind="context")
     assert df.attrs["available_until"] == "2026-06-22"
+
+
+def test_a_history_cut_by_the_plan_says_where_it_starts():
+    c, _ = fm(rows({"date": "2026-06-01", "value": 1}, embargo={"applies": True, "availableFromDate": "2025-12-30", "availableUntilDate": "2026-12-30"}))
+    with pytest.warns(EmbargoWarning, match="from 2025-12-30 on"):
+        df = c.data("dividend", kind="event")
+    assert (df.attrs["available_from"], df.attrs["available_until"]) == ("2025-12-30", "2026-12-30")
 
 
 @pytest.mark.parametrize("status,kind", [(400, RequestError), (401, AuthError), (403, PlanError), (404, NotFoundError), (500, FullmereError)])
